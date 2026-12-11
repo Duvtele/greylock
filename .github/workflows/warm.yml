@@ -1,0 +1,19 @@
+﻿name: warm
+on:
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: send
+        env:
+          MAILER_TOKEN: ${{ secrets.MAILER_TOKEN }}
+          TO: ${{ secrets.WARM_TO }}
+        run: |
+          n=$(date +%s)
+          curl -sS -o /dev/null -w "%{http_code}\n" -X POST https://api.mailersend.com/v1/email \
+            -H "Authorization: Bearer $MAILER_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"from\":{\"email\":\"GreyLock@greylock.is-a.dev\",\"name\":\"GreyLock Security\"},\"to\":[{\"email\":\"$TO\"}],\"subject\":\"Account notice $n\",\"text\":\"Routine account notice for your records.\"}"
